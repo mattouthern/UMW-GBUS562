@@ -12,3 +12,4 @@ This repository holds coursework and materials created for GBUS 562: AI Language
 3. [Week 3](week-03/): a RAG tool that answers questions from Copperline Manufacturing's finance documents, built with Claude Code.
 4. [Week 4](week-04/): an AI agent that prepares replies to HR emails using tools from an MCP server, built with Claude Code. It works for any organization folder (Hartwell Foods, Ridgeline Hotels).
 5. [Week 5](week-05/): a team of AI agents that prepares a company's response to supplier emails, built with Claude Code. It works for any company folder (Brookfield Bikes, Copperline Coffee Machines).
+6. [Week 6](week-06/): a service desk assistant for Alder Creek Heating & Cooling that sorts a customer's service request by priority and drafts a JSON reply with Claude.

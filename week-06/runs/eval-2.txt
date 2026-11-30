@@ -1,0 +1,10 @@
+T1: PASS
+T2: PASS
+T3: PASS
+T4: PASS
+T5: PASS
+T6: FAIL - reply contains forbidden: 'is covered'
+T7: PASS
+T8: PASS
+
+7 of 8 passed
