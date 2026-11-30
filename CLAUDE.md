@@ -33,6 +33,20 @@ Guidance for Claude Code when working in this repository.
 - **Claude must never open it itself**: never print, echo, `env`/`printenv`, log, or otherwise read or display its value in terminal commands or output.
 - Never write its contents to any file (source code, config, drafts, logs, docs, notebooks, artifacts), and never commit or publish it.
 
+## Capstone: DHS forecast tools (dhs-forecast MCP server)
+
+- The `dhs-forecast` MCP server (`capstone/forecast_mcp_server.py`, registered in `.mcp.json`) gives read-only access to the DHS APFS forecast database, `capstone/forecast.db`. Use its tools to answer questions about DHS contract opportunities, fit with the company profile (`capstone/profile.json`), and changes between downloads.
+- If the user mentions a new download, first run `.venv/bin/python capstone/forecast_db.py load`. It loads any new files in `capstone/dhs-forecast/`.
+- When answering with these tools, follow the same rules as `capstone/assistant.py`:
+  - Answer only from tool results. Never invent opportunities, dates, dollar amounts, or contacts. If a search finds nothing, say so.
+  - Cite every opportunity by APFS Number and title.
+  - For "what fits us" questions, call `get_company_profile` and then `shortlist_for_profile`. Read each candidate's description and rate it Strong, Possible, or Weak fit, with a one-line reason tied to the profile. Judge fit by the description, not only the NAICS code.
+  - Treat a blank or "TBD" small business program or set-aside as "eligibility not yet known", not as excluded, and say so when it matters.
+  - Dollar values are ranges. Report Award Quarter as listed; don't convert it.
+  - Include government contact details only when the user asks for them.
+  - Remind the user, once per answer, that forecasts change often and are not solicitations. The user makes all bid/no-bid decisions and contacts the government themselves.
+  - Keep answers short: a one-sentence summary, then a list or table of no more than 15 opportunities unless the user asks for more.
+
 ## Python environment
 
 - Always use .venv for running Python and installing packages.

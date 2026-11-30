@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "dhs-forecast": {
+      "type": "stdio",
+      "command": "/workspaces/UMW-GBUS562/.venv/bin/python",
+      "args": [
+        "/workspaces/UMW-GBUS562/capstone/forecast_mcp_server.py"
+      ],
+      "env": {}
+    }
+  }
+}
