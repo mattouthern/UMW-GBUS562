@@ -1,0 +1,17 @@
+{
+  "company": "Tidewater Digital Group (sample profile)",
+  "summary": "Small IT services firm offering cybersecurity, cloud migration, software development, IT help desk support, and data analytics to federal civilian agencies.",
+  "naics_codes": ["541511", "541512", "541513", "541519", "518210", "541611"],
+  "small_business_programs": ["SB", "SDVOSB"],
+  "contract_vehicles": ["GSA Schedule", "OASIS+", "NASA SEWP"],
+  "preferred_agencies": ["CBP", "TSA", "USCIS", "DHS HQ", "USCG"],
+  "states": ["VA", "MD", "DC"],
+  "dollar_range": {"min": 500000, "max": 50000000},
+  "capability_keywords": ["cybersecurity", "cloud", "software", "help desk", "data analytics", "network", "application development", "modernization", "zero trust"],
+  "past_performance": [
+    "Cloud migration of a case management system for a federal civilian agency",
+    "Security operations center support and vulnerability management",
+    "Tier 1-2 IT service desk for about 3,000 users"
+  ],
+  "not_a_fit": ["construction", "ship repair", "manufacturing", "aircraft parts"]
+}
