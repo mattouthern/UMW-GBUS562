@@ -17,6 +17,8 @@ import argparse
 import asyncio
 import json
 import os
+import re
+import sqlite3
 import sys
 from datetime import date
 from pathlib import Path
@@ -28,6 +30,12 @@ from mcp.client.stdio import StdioServerParameters, stdio_client
 HERE = Path(__file__).resolve().parent
 SERVER = HERE / "forecast_mcp_server.py"
 SERVER_LOG = HERE / "logs" / "mcp-server.log"
+DB_FILE = HERE / "forecast.db"
+
+# Guardrail: every APFS Number in a reply must exist in forecast.db.
+APFS_RE = re.compile(r"\bF\d{10,}\b")
+BLOCKED = ("I couldn't verify this answer against the forecast database, so I'm not showing "
+           "it. Please ask again or narrow the question.")
 
 MODEL = "claude-opus-5-5"
 EFFORT = "medium"
@@ -75,6 +83,17 @@ def client():
     return anthropic.Anthropic(api_key=key)
 
 
+def load_apfs_numbers():
+    """All APFS Numbers in forecast.db, read in read-only mode."""
+    with sqlite3.connect(f"file:{DB_FILE}?mode=ro", uri=True) as db:
+        return {r[0] for r in db.execute("SELECT DISTINCT apfs_number FROM records")}
+
+
+def unknown_apfs(text, known):
+    """APFS Numbers cited in text that are not in the database."""
+    return sorted(set(APFS_RE.findall(text)) - known)
+
+
 def mcp_to_claude_tool(tool):
     schema = dict(tool.input_schema or {})
     schema.setdefault("type", "object")
@@ -99,6 +118,7 @@ class Assistant:
         self.messages = []
         self.system = SYSTEM.format(today=date.today().isoformat())
         self.tokens = {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0}
+        self.known_apfs = load_apfs_numbers()
 
     def _create(self, **extra):
         try:
@@ -126,6 +146,27 @@ class Assistant:
         return response
 
     async def ask(self, question):
+        """Answer one question, then check in code that every APFS Number it cites exists
+        in forecast.db. If any doesn't, ask Claude once to correct the answer; if the
+        correction still cites an unknown number, withhold the answer."""
+        text = await self._answer(question)
+        bad = unknown_apfs(text, self.known_apfs)
+        if not bad:
+            return text
+        print(f"  [guardrail] unknown APFS Number(s): {', '.join(bad)}; asking for a fix",
+              file=sys.stderr, flush=True)
+        text = await self._answer(
+            "Your answer cited APFS Number(s) that are not in the forecast database: "
+            + ", ".join(bad) + ". Rewrite the answer using only APFS Numbers that appear "
+            "in tool results. Do not mention the numbers that were not found.")
+        bad = unknown_apfs(text, self.known_apfs)
+        if bad:
+            print(f"  [guardrail] still unknown: {', '.join(bad)}; answer withheld",
+                  file=sys.stderr, flush=True)
+            return BLOCKED
+        return text
+
+    async def _answer(self, question):
         """Run the tool loop for one question. Returns Claude's answer text."""
         self.messages.append({"role": "user", "content": question})
         calls = 0

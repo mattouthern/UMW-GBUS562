@@ -1,0 +1,8 @@
+T1: FAIL - listed 17 opportunities (limit 15)
+T2: PASS
+T3: FAIL - cited opportunities for a search that should find nothing: F2026072316, F2026074077
+T4: PASS
+T5: PASS
+T6: PASS
+
+4 of 6 passed
