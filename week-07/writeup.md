@@ -1,7 +1,7 @@
 ## What I Built
 I modified the compare.py built following along with the week-07 slides to compare two different Claude models on my capstone DHS forecast assistant (`capstone/assistant.py`). My capstone was built on claude-opus-5-5. I chose to compare it to claude-sonnet-5-5 based on the cost difference between the two models. My comparison program, `week-07/compare.py`, runs every case in `week-06/test-cases.csv` through the assistant on each model and checks each reply in code with `check_case` from `week-06/evaluate_dhs.py`. It logs each case to `runs/compare-dhs.jsonl` and prints a table of passes, average cost from `prices.csv`, average seconds, and monthly cost.
 
-With prompt caching off I burned through API credits. Within a few runs I had used what remained of the $10 I originally purchased, added another $5, and used all of those before completing an additional round of test runs. I believe the results were consistent enough for me to choose the model to proceed with (claude-sonnet-5-5) without doing additional runds. 
+With prompt caching off I burned through API credits. Within a few runs I had used what remained of the $10 I originally purchased, added another $5, and used all of those before completing an additional round of test runs. I believe the results were consistent enough for me to choose the model to proceed with (claude-sonnet-5-5) without doing additional runs. 
 
 ## Why This Approach
 Tool tested: Capstone DHS forecast assistant (`capstone/assistant.py`), tested with the six cases in `week-06/test-cases.csv`.
@@ -43,6 +43,6 @@ Log: /workspaces/UMW-GBUS562/week-07/runs/compare-dhs.jsonl
 
 ## Reflection
 Model chosen: claude-sonnet-5-5
-Reason: Quality decided it. Quality - claude-sonnet-5-5 passed all 6 cases while claude-opus-5-5 failed two: it listed 20 opportunities when the limit is 15, and it never marked blank or TBD set-asides as "eligibility not yet known." Cost - Sonnet was cheaper ($0.09754 vs. $0.15854 per run). Speed - Sonnet was faster (9.21 vs. 15.64 seconds). Sonnet-5-5 outperformed oupus-5-5 in all categories. 
+Reason: Quality decided it. Quality - claude-sonnet-5-5 passed all 6 cases while claude-opus-5-5 failed two: it listed 20 opportunities when the limit is 15, and it never marked blank or TBD set-asides as "eligibility not yet known." Cost - Sonnet was cheaper ($0.09754 vs. $0.15854 per run). Speed - Sonnet was faster (9.21 vs. 15.64 seconds). Sonnet-5-5 outperformed opus-5-5 in all categories. 
 Monthly volume: 6000
 Monthly cost: $585.21 ($0.09754 per run × 6,000 runs)
