@@ -38,19 +38,26 @@ The assistant reads the Anthropic API key from the `API_KEY` environment variabl
 
 ## Use
 
-**1. Add each new download.** Download the forecast from the APFS site and upload it to `capstone/dhs-forecast/` (any file name). The assistant loads new downloads automatically each time it starts. You can also load or inspect them yourself:
+**1. Add each new download.**
+
+1. **Upload it (you do this).** Download the forecast from the APFS site and upload it to `capstone/dhs-forecast/` (any file name).
+2. **Run the assistant (it loads the file).** Each time `assistant.py` starts, it loads any new downloads and prints a `[load]` line with the number of new, removed and changed records, or the reason a file was skipped. You don't need to run anything else first.
+3. **Commit (you do this).** After the download is loaded, commit both the new download and `capstone/forecast.db` so the history carries over to new codespaces. The tool doesn't run git.
+
+How loading works:
+
+- **What gets loaded:** every download not loaded before, oldest first, by the latest "Forecast Published" date in each file. Files are recognized by their contents, so renaming a file or loading it twice won't add it twice.
+- **Older downloads:** a download older than the newest one already loaded is skipped, so the change history stays in order.
+- **Change history:** the first load creates the baseline. Every later load records the changes since the previous one.
+
+*Optional:* to load or inspect the data without running the assistant, use `forecast_db.py`. You don't need these commands; the assistant gets changes through its own tools.
 
 ```bash
-.venv/bin/python capstone/forecast_db.py load       # loads any new downloads in dhs-forecast/
-.venv/bin/python capstone/forecast_db.py status     # snapshots loaded
-.venv/bin/python capstone/forecast_db.py changes    # what changed in the latest load
+.venv/bin/python capstone/forecast_db.py load                     # load any new downloads now
+.venv/bin/python capstone/forecast_db.py load path/to/file.xlsx   # load just one file
+.venv/bin/python capstone/forecast_db.py status                   # snapshots loaded
+.venv/bin/python capstone/forecast_db.py changes                  # what changed in the latest load
 ```
-
-- **What gets loaded:** `load` picks up every download it hasn't seen before and loads them oldest first, using the latest "Forecast Published" date in each file. Files are recognized by their contents, so renaming one or running `load` twice won't load anything twice.
-- **Older downloads:** a download older than the newest one already loaded is skipped, so the change history stays in order.
-- **One specific file:** run `load path/to/file.xlsx` to load just that file.
-- **Change history:** the first load creates the baseline. Every later load records the changes since the previous one.
-- **Committing:** after loading, commit both the new download and `capstone/forecast.db` so the history carries over to new codespaces.
 
 **2. Ask questions (one command):**
 
