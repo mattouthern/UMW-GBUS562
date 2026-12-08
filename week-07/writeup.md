@@ -6,13 +6,13 @@ With prompt caching off I burned through API credits. Within a few runs I had us
 ## Why This Approach
 Tool tested: Capstone DHS forecast assistant.
 Model A: claude-opus-5-5.
-Model A passed: 4 of 6.
-Model A cost per run: $0.15854.
-Model A seconds: 15.64.
+Model A passed: 23 of 36.
+Model A cost per run: $0.17177 (excludes the first run, when prompt caching was on).
+Model A seconds: 15.55.
 Model B: claude-sonnet-5-5.
-Model B passed: 6 of 6.
-Model B cost per run: $0.09754.
-Model B seconds: 9.21.
+Model B passed: 23 of 30.
+Model B cost per run: $0.06346 (excludes the first run, when prompt caching was on).
+Model B seconds: 8.61.
 
 ## Example Run
 ```
@@ -41,6 +41,6 @@ Log: /workspaces/UMW-GBUS562/week-07/runs/compare-dhs.jsonl
 
 ## Reflection
 Model chosen: claude-sonnet-5-5.
-Reason: Quality - claude-sonnet-5-5 passed more cases than claude-opus-5-5 in most runs. Cost - Sonnet was cheaper ($0.09754 vs. $0.15854 per run). Speed - Sonnet was faster (9.21 vs. 15.64 seconds). Sonnet-5-5 outperformed opus-5-5 in all categories. 
+Reason: Quality - claude-sonnet-5-5 passed more cases than claude-opus-5-5 in most runs. Cost - Sonnet was cheaper ($0.06346 vs. $0.17177 per run). Speed - Sonnet was faster (8.61 vs. 15.55 seconds). Sonnet-5-5 outperformed opus-5-5 in all categories. 
 Monthly volume: 6000.
-Monthly cost: $585.21 ($0.09754 per run × 6,000 runs).
+Monthly cost: $380.75 ($0.06346 per run × 6,000 runs).
