@@ -15,6 +15,7 @@ This repository holds coursework and materials created for GBUS 562: AI Language
 6. [Week 6](week-06/): a service desk assistant for Alder Creek Heating & Cooling that sorts a customer's service request by priority and drafts a JSON reply with Claude.
    - An evaluation of the capstone DHS forecast assistant: [test cases](week-06/test-cases.csv), an [evaluation program](week-06/evaluate_dhs.py) that runs each case through the assistant and checks every reply in code, [saved runs](week-06/runs/), the [prompts](week-06/prompts.md) used, and a [write-up](week-06/writeup.md) of the results.
 7. [Week 7](week-07/): an order reader for Ridgeway Restaurant Supply that sends a customer's emailed order to Claude and returns the order lines as JSON, with token counts and timing.
+   - A comparison of Claude models on the capstone DHS forecast assistant: a [comparison program](week-07/compare.py) runs the week-06 test cases on claude-opus-5-5 and claude-sonnet-5-5, checks every reply in code, and reports passes, cost and speed. Changes to the assistant's prompt and the evaluation checks followed. claude-sonnet-5-5 passed more cases than claude-opus-5-5 in most runs, at lower cost and in less time, and was chosen. See the [results summary](week-07/README.md), the [prompts](week-07/prompts.md) used, and the [write-up](week-07/writeup.md).
 
 ## Capstone
 
