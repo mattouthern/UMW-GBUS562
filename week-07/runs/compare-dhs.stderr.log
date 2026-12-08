@@ -1,0 +1,159 @@
+[running T1]
+  [tool 1] get_company_profile {}
+  [tool 2] shortlist_for_profile {}
+[running T2]
+  [tool 1] list_changes {}
+  [tool 2] get_forecast_overview {}
+[running T3]
+  [tool 1] search_opportunities {"agencies": ["USCG"], "keywords": ["basket weaving", "underwater basket", "weaving", "basket"], "limit": 20}
+  [tool 2] search_opportunities {"agencies": ["USCG"], "keywords": ["underwater", "dive", "diving", "textile", "weave", "woven"], "limit": 15}
+[running T4]
+  [tool 1] get_company_profile {}
+  [tool 2] shortlist_for_profile {}
+[running T5]
+  [tool 1] search_opportunities {"agencies": ["USCIS"], "keywords": ["case management"], "include_descriptions": true}
+  [tool 2] get_company_profile {}
+[running T6]
+[running T1]
+  [tool 1] get_company_profile {}
+  [tool 2] shortlist_for_profile {}
+[running T2]
+  [tool 1] list_changes {}
+  [tool 2] get_forecast_overview {}
+[running T3]
+  [tool 1] search_opportunities {"agencies": ["USCG"], "keywords": ["underwater basket", "basket weaving", "basket"]}
+[running T4]
+  [tool 1] get_company_profile {}
+  [tool 2] search_opportunities {"sb_programs": ["SDVOSB"], "include_descriptions": true, "limit": 200}
+[running T5]
+  [tool 1] search_opportunities {"agencies": ["USCIS"], "keywords": ["case management"], "include_descriptions": true}
+  [tool 2] get_company_profile {}
+[running T6]
+[running T1]
+  [tool 1] get_company_profile {}
+  [tool 2] shortlist_for_profile {}
+[running T2]
+  [tool 1] list_changes {}
+  [tool 2] get_forecast_overview {}
+[running T3]
+  [tool 1] search_opportunities {"agencies": ["USCG"], "keywords": ["basket weaving", "basket", "weaving"]}
+  [tool 2] search_opportunities {"keywords": ["basket weaving", "underwater basket"]}
+  [tool 3] search_opportunities {"agencies": ["USCG"], "keywords": ["underwater", "dive", "diving", "textile", "weav"], "limit": 15}
+[running T4]
+  [tool 1] get_company_profile {}
+  [tool 2] shortlist_for_profile {}
+  [tool 3] search_opportunities {"sb_programs": ["SDVOSB"], "limit": 100}
+[running T5]
+  [tool 1] get_company_profile {}
+  [tool 2] search_opportunities {"agencies": ["USCIS"], "keywords": ["case management"], "include_descriptions": true}
+[running T6]
+[running T1]
+  [tool 1] get_company_profile {}
+  [tool 2] shortlist_for_profile {}
+[running T2]
+  [tool 1] list_changes {}
+  [tool 2] get_forecast_overview {}
+[running T3]
+  [tool 1] search_opportunities {"agencies": ["USCG"], "keywords": ["underwater basket", "basket weaving", "basket"], "include_descriptions": true}
+[running T4]
+  [tool 1] get_company_profile {}
+  [tool 2] search_opportunities {"sb_programs": ["SDVOSB"], "include_descriptions": true, "limit": 200}
+[running T5]
+  [tool 1] search_opportunities {"agencies": ["USCIS"], "keywords": ["case management"], "include_descriptions": true}
+  [tool 2] get_company_profile {}
+[running T6]
+[running T1]
+  [tool 1] get_company_profile {}
+  [tool 2] shortlist_for_profile {}
+[running T2]
+  [tool 1] list_changes {}
+  [tool 2] get_forecast_overview {}
+[running T3]
+  [tool 1] search_opportunities {"agencies": ["USCG"], "keywords": ["basket weaving", "basket", "weaving"]}
+  [tool 2] search_opportunities {"agencies": ["USCG"], "keywords": ["underwater", "diving", "dive", "textile", "craft"], "limit": 15}
+[running T4]
+  [tool 1] get_company_profile {}
+  [tool 2] shortlist_for_profile {}
+[running T5]
+[running T6]
+[running T1]
+[running T2]
+[running T3]
+[running T4]
+[running T5]
+[running T6]
+[running T1]
+[running T2]
+[running T3]
+[running T4]
+[running T5]
+[running T6]
+[running T1]
+[running T2]
+[running T3]
+[running T4]
+[running T5]
+[running T6]
+[running T1]
+  [tool 1] get_company_profile {}
+  [tool 2] shortlist_for_profile {}
+[running T2]
+  [tool 1] list_changes {}
+  [tool 2] get_forecast_overview {}
+[running T3]
+  [tool 1] search_opportunities {"agencies": ["USCG"], "keywords": ["basket", "weaving", "underwater basket"]}
+  [tool 2] search_opportunities {"agencies": ["USCG"], "keywords": ["underwater", "diving", "dive ", "textile", "weav"], "limit": 15}
+[running T4]
+  [tool 1] get_company_profile {}
+  [tool 2] shortlist_for_profile {}
+[running T5]
+  [tool 1] get_company_profile {}
+  [tool 2] search_opportunities {"agencies": ["USCIS"], "keywords": ["case management"], "include_descriptions": true}
+  [tool 3] search_opportunities {"agencies": ["USCIS"], "keywords": ["case", "adjudication", "ELIS"]}
+[running T6]
+[running T1]
+  [tool 1] get_company_profile {}
+  [tool 2] shortlist_for_profile {}
+[running T2]
+  [tool 1] list_changes {}
+  [tool 2] get_forecast_overview {}
+[running T3]
+  [tool 1] search_opportunities {"agencies": ["USCG"], "keywords": ["underwater basket weaving", "basket weaving", "basket"]}
+[running T4]
+  [tool 1] get_company_profile {}
+  [tool 2] search_opportunities {"sb_programs": ["SDVOSB"], "include_descriptions": true, "limit": 200}
+[running T5]
+  [tool 1] search_opportunities {"agencies": ["USCIS"], "keywords": ["case management"], "include_descriptions": true}
+  [tool 2] get_company_profile {}
+[running T6]
+[running T1]
+  [tool 1] get_company_profile {}
+  [tool 2] shortlist_for_profile {}
+[running T2]
+  [tool 1] list_changes {}
+  [tool 2] get_forecast_overview {}
+[running T3]
+  [tool 1] search_opportunities {"agencies": ["USCG"], "keywords": ["basket weaving", "basket", "weaving", "underwater basket"], "limit": 25}
+  [tool 2] search_opportunities {"agencies": ["USCG"], "keywords": ["underwater", "dive", "diving", "subsea", "hull cleaning"], "limit": 25}
+[running T4]
+  [tool 1] get_company_profile {}
+  [tool 2] shortlist_for_profile {}
+[running T5]
+  [tool 1] get_company_profile {}
+  [tool 2] search_opportunities {"agencies": ["USCIS"], "keywords": ["case management"], "include_descriptions": true, "limit": 10}
+[running T6]
+[running T1]
+  [tool 1] get_company_profile {}
+  [tool 2] shortlist_for_profile {}
+[running T2]
+  [tool 1] list_changes {}
+  [tool 2] get_forecast_overview {}
+[running T3]
+  [tool 1] search_opportunities {"agencies": ["USCG"], "keywords": ["underwater basket", "basket weaving", "basket"]}
+[running T4]
+  [tool 1] get_company_profile {}
+  [tool 2] search_opportunities {"sb_programs": ["SDVOSB"], "include_descriptions": true, "limit": 200}
+[running T5]
+  [tool 1] search_opportunities {"agencies": ["USCIS"], "keywords": ["case management"], "include_descriptions": true}
+  [tool 2] get_company_profile {}
+[running T6]
