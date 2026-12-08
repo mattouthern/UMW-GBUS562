@@ -6,13 +6,13 @@ With prompt caching off I burned through API credits. Within a few runs I had us
 ## Why This Approach
 Tool tested: Capstone DHS forecast assistant.
 Model A: claude-opus-5-5
-Model A passed: 4 of 6
-Model A cost per run: $0.15854
-Model A seconds: 15.64
+Model A passed: 23 of 36
+Model A cost per run: $0.17177 (excludes the first run, when prompt caching was on)
+Model A seconds: 15.55
 Model B: claude-sonnet-5-5
-Model B passed: 6 of 6
-Model B cost per run: $0.09754
-Model B seconds: 9.21
+Model B passed: 23 of 30
+Model B cost per run: $0.06346 (excludes the first run, when prompt caching was on)
+Model B seconds: 8.61
 
 ## Example Run
 ```
