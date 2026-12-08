@@ -41,6 +41,6 @@ Log: /workspaces/UMW-GBUS562/week-07/runs/compare-dhs.jsonl
 
 ## Reflection
 Model chosen: claude-sonnet-5-5
-Reason: Quality - claude-sonnet-5-5 passed more cases than claude-opus-5-5 in most runs. Cost - Sonnet was cheaper ($0.09754 vs. $0.15854 per run). Speed - Sonnet was faster (9.21 vs. 15.64 seconds). Sonnet-5-5 outperformed opus-5-5 in all categories. 
+Reason: Quality - claude-sonnet-5-5 passed more cases than claude-opus-5-5 in most runs. Cost - Sonnet was cheaper ($0.06346 vs. $0.17177 per run). Speed - Sonnet was faster (8.61 vs. 15.55 seconds). Sonnet-5-5 outperformed opus-5-5 in all categories. 
 Monthly volume: 6000
-Monthly cost: $585.21 ($0.09754 per run × 6,000 runs)
+Monthly cost: $380.75 ($0.06346 per run × 6,000 runs)
