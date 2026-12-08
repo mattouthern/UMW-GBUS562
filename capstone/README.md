@@ -40,7 +40,7 @@ The assistant reads the Anthropic API key from the `API_KEY` environment variabl
 
 **1. Add each new download.**
 
-1. **Upload it (you do this).** Download the forecast from the APFS site and upload it to `capstone/dhs-forecast/` (any file name).
+1. **Upload it (you do this).** Download the forecast from the APFS site and upload it to `capstone/dhs-forecast/` (any file name). **Upload the Excel (`.xlsx`) version, not the CSV.** The tool reads only `.xlsx` files and ignores any other file in the folder without a message.
 2. **Run the assistant (it loads the file).** Each time `assistant.py` starts, it loads any new downloads and prints a `[load]` line with the number of new, removed and changed records, or the reason a file was skipped. You don't need to run anything else first.
 3. **Commit (you do this).** After the download is loaded, commit both the new download and `capstone/forecast.db` so the history carries over to new codespaces. The tool doesn't run git.
 
