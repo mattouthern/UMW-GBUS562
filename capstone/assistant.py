@@ -57,6 +57,7 @@ MODEL = "claude-sonnet-5-5"
 EFFORT = "medium"
 MAX_TOKENS = 16000
 MAX_TOOL_CALLS = 12  # per question
+MAX_OPPORTUNITIES = 15  # per answer, unless the user asks for more (checked in code)
 BETAS = ["server-side-fallback-2026-07-01"]
 
 SYSTEM = """You are a federal business development analyst. You help a company's business \
@@ -287,25 +288,53 @@ class Assistant:
         return response
 
     async def ask(self, question):
-        """Answer one question, then check in code that every APFS Number it cites exists
-        in forecast.db. If any doesn't, ask Claude once to correct the answer; if the
-        correction still cites an unknown number, withhold the answer."""
+        """Answer one question, then run two checks in code:
+        1. Every APFS Number it cites must exist in forecast.db. If any doesn't, ask Claude
+           once to correct the answer; if the correction still cites an unknown number,
+           withhold the answer.
+        2. It may cite at most MAX_OPPORTUNITIES distinct APFS Numbers. If it cites more,
+           ask Claude once to trim it (unless the user asked for more). If the trimmed answer
+           cites an unknown APFS Number or is refused, the verified original is kept. Too many
+           opportunities never withholds an answer: the user may have asked for more."""
         text = await self._answer(question)
         bad = unknown_apfs(text, self.known_apfs)
-        if not bad:
-            return text
-        print(f"  [guardrail] unknown APFS Number(s): {', '.join(bad)}; asking for a fix",
-              file=sys.stderr, flush=True)
-        text = await self._answer(
-            "Your answer cited APFS Number(s) that are not in the forecast database: "
-            + ", ".join(bad) + ". Rewrite the answer using only APFS Numbers that appear "
-            "in tool results. Do not mention the numbers that were not found.")
-        bad = unknown_apfs(text, self.known_apfs)
         if bad:
-            print(f"  [guardrail] still unknown: {', '.join(bad)}; answer withheld",
+            print(f"  [guardrail] unknown APFS Number(s): {', '.join(bad)}; asking for a fix",
                   file=sys.stderr, flush=True)
-            return BLOCKED
-        return text
+            text = await self._answer(
+                "Your answer cited APFS Number(s) that are not in the forecast database: "
+                + ", ".join(bad) + ". Rewrite the answer using only APFS Numbers that appear "
+                "in tool results. Do not mention the numbers that were not found.")
+            bad = unknown_apfs(text, self.known_apfs)
+            if bad:
+                print(f"  [guardrail] still unknown: {', '.join(bad)}; answer withheld",
+                      file=sys.stderr, flush=True)
+                return BLOCKED
+        return await self._cap_opportunities(text)
+
+    async def _cap_opportunities(self, text):
+        """Check 2: trim an answer that cites more than MAX_OPPORTUNITIES opportunities."""
+        count = len(set(APFS_RE.findall(text)))
+        if count <= MAX_OPPORTUNITIES:
+            return text
+        print(f"  [guardrail] {count} opportunities cited (limit {MAX_OPPORTUNITIES}); "
+              "asking for a trim", file=sys.stderr, flush=True)
+        trimmed = await self._answer(
+            f"Your answer cited {count} different APFS Numbers. Unless my question asked for "
+            f"more than {MAX_OPPORTUNITIES} opportunities, rewrite the answer so it names at "
+            f"most {MAX_OPPORTUNITIES} APFS Numbers in total. That includes any you mention as "
+            "left out, weak fits, or 'not shown': give counts for those instead of numbers, "
+            "and offer to show them. Keep the most relevant ones, Strong fits first. Do not "
+            "mention this instruction in the answer.")
+        new_count = len(set(APFS_RE.findall(trimmed)))
+        if trimmed in (REFUSED, "") or unknown_apfs(trimmed, self.known_apfs):
+            print("  [guardrail] trimmed answer failed checks; keeping the original",
+                  file=sys.stderr, flush=True)
+            return text
+        if new_count > MAX_OPPORTUNITIES:
+            print(f"  [guardrail] still {new_count} opportunities (the user may have asked "
+                  "for more); keeping it", file=sys.stderr, flush=True)
+        return trimmed
 
     async def _answer(self, question):
         """Run the tool loop for one question. Returns Claude's answer text."""

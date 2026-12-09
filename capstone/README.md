@@ -149,6 +149,9 @@ Each time the assistant handles a request, it appends one line of JSON to `capst
 
 - **Draft-only.** The assistant only reads and summarizes. It never contacts anyone or submits anything.
 - **Answers come from the data.** Every opportunity it mentions comes from a tool result and is cited by APFS Number, so users can check it against the original record.
+- **Checks in code.** Before an answer is shown, code checks two things:
+  - Every APFS Number it cites must exist in `forecast.db`. If one doesn't, Claude gets one chance to fix the answer; otherwise the answer is withheld.
+  - It may cite at most 15 opportunities. If it cites more, Claude gets one chance to trim the list, giving counts for the rest, unless the user asked for more. An answer is never withheld just for being long.
 - **Contacts are shown only on request.** Government contact details (names, emails, phones) are left out unless the user asks for them.
 - **Caveats are built in.** It says when blank or TBD fields affect an answer, and reminds users that forecasts change and are not solicitations.
 - **People make the decisions.** All bid/no-bid decisions remain with the user.
