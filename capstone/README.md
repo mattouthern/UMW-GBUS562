@@ -24,7 +24,7 @@ One command does the whole job: it loads any new forecast download, answers the 
 | Assistant | `assistant.py` | The one command you run, powered by Claude (`claude-sonnet-5-5`). It loads any new download, calls the MCP tools to answer questions, rates each shortlisted opportunity as a strong, possible, or weak fit with a reason, and cites every opportunity by APFS Number. It saves each answer as a Markdown report and logs every request. |
 | Web app | `web.py`, `web.html` | The same assistant as a web page: a saved-search drop-down, a chat box, and save, export and new-conversation buttons. See [Web app](#web-app). |
 | Saved searches | `saved_searches.json` | Questions you ask often, saved by name (for example `whats-new`). Edit the file or use `--save`. |
-| Reports | `reports/` | One Markdown file per answer, to share or commit. Created by the tool. |
+| Reports | `reports/` | One Markdown file per answer, to share. Created by the tool. Every report is committed to git. |
 | Run log | `runs/log.jsonl` | One JSON line per request: timestamp, model, input, output, input_tokens, output_tokens, seconds. Written only by the tool; never edit it by hand. |
 
 ## Setup
@@ -157,6 +157,6 @@ Each time the assistant handles a request, it appends one line of JSON to `capst
 
 ## Data notes
 
-- `forecast.db` and `runs/log.jsonl` are committed to git, so the history carries over to new codespaces. `logs/` (MCP server output) is ignored by git. Commit the reports you want to share.
+- `forecast.db` and `runs/log.jsonl` are committed to git, so the history carries over to new codespaces. `logs/` (MCP server output) is ignored by git. Every report in `reports/` is committed too, whether it came from `assistant.py` or the web app: commit new reports along with the other changes.
 - About half the records have a blank or "TBD" small business program. The assistant treats those as "eligibility not yet known", not as excluded.
 - Changes to "Forecast Published" dates are not reported as changes, because those dates change on every republish.
