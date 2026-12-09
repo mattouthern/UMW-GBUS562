@@ -62,3 +62,6 @@ Failed run: 2026-12-09T18:51:40+00:00 (the `best-fits` saved search, "Which oppo
 What went wrong: The answer cited 17 opportunities when the limit is 15. Its tables listed 15, but the "What I left out" paragraph then named two more (F2027075963 and F2026075043) as examples. The limit was set only in the prompt, and the prompt alone didn't hold it. The same problem showed up in the week-06 evaluation: test case T1 failed in runs `dhs-eval-1`, `-2` and `-5` (17, 18 and 16 listed), even after I tightened the prompt to say weak fits are counted, not listed.
 How I fixed it: I added a second check in code to `capstone/assistant.py` (commit `8025ab7`). After the APFS Number check, it counts the distinct APFS Numbers in the answer. If there are more than 15 and the user didn't ask for more, Claude gets one chance to trim the answer to the 15 best, Strong fits first, with counts for the rest. A trimmed answer must still pass the APFS Number check, and a long answer is never withheld. After the fix, T1 passed in all 7 evaluation runs (`dhs-eval-6` through `-12`).
 Fixed run: 2026-12-09T23:36:46+00:00 (the same `best-fits` request, run after the fix. It cited 14 opportunities, 6 strong and 8 possible, and counted the rest without naming them. Report: `reports/2026-12-09_233646_best-fits.md`).
+
+## Showcase Permission
+Yes
