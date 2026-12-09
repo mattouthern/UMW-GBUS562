@@ -22,8 +22,9 @@ One command does the whole job: it loads any new forecast download, answers the 
 | Company profile | `profile.json` | The company's NAICS codes, small business certifications, contract vehicles, preferred agencies and states, dollar range, capability keywords, and past performance. The included profile is a **sample** for a fictional IT services firm. |
 | Tools | `forecast_mcp_server.py` | A read-only MCP server with six tools: `get_forecast_overview`, `get_company_profile`, `search_opportunities`, `shortlist_for_profile`, `get_opportunity`, `list_changes`. |
 | Assistant | `assistant.py` | The one command you run, powered by Claude (`claude-sonnet-5-5`). It loads any new download, calls the MCP tools to answer questions, rates each shortlisted opportunity as a strong, possible, or weak fit with a reason, and cites every opportunity by APFS Number. It saves each answer as a Markdown report and logs every request. |
+| Web app | `web.py`, `web.html` | The same assistant as a web page: a saved-search drop-down, a chat box, and save, export and new-conversation buttons. See [Web app](#web-app). |
 | Saved searches | `saved_searches.json` | Questions you ask often, saved by name (for example `whats-new`). Edit the file or use `--save`. |
-| Reports | `reports/` | One Markdown file per answer, to share or commit. Created by the tool. |
+| Reports | `reports/` | One Markdown file per answer, to share. Created by the tool. Every report is committed to git. |
 | Run log | `runs/log.jsonl` | One JSON line per request: timestamp, model, input, output, input_tokens, output_tokens, seconds. Written only by the tool; never edit it by hand. |
 
 ## Setup
@@ -93,6 +94,34 @@ Example questions:
 - Find cybersecurity work even if it isn't listed under 541512.
 - Show me the details and contacts for F2026075596.
 
+## Web app
+
+`web.py` runs the same assistant as a web page. It uses the same model, MCP tools, APFS Number check, saved searches, reports and run log. `assistant.py` is unchanged, and the command line still works.
+
+**Run it** (from the top of the repository, after the setup above):
+
+```bash
+.venv/bin/python capstone/web.py                      # port 8000
+.venv/bin/python capstone/web.py --port 8001 --profile my_company.json
+```
+
+At startup it loads any new download, the same way `assistant.py` does. Wait for `[web] Ready.` in the terminal, then open the **Ports** tab in VS Code and click the globe icon next to port 8000. Press Ctrl+C in the terminal to stop it.
+
+**On the page:**
+
+- **How to use this tool:** instructions and example questions. The panel is open the first time and can be collapsed.
+- **Saved searches:** pick one from the drop-down and click **Run**.
+- **Ask a question:** type it and click **Send** (or press Ctrl+Enter). Follow-up questions remember the conversation.
+- **Save last question as search:** names your last question so it appears in the drop-down. It is saved to `saved_searches.json`.
+- **Export report:** saves the last answer to `reports/` and downloads a copy.
+- **New conversation:** starts over.
+
+Tool calls (`[tool 1] search_opportunities …`) are printed in the terminal, not on the page.
+
+**Keep the port Private.** The API key stays on the server and is never sent to the page. The page has no login of its own, though, so anyone who can open it can ask questions on your key. Codespaces forwards ports as **Private** (only you, signed in to GitHub) by default. Don't change the port's visibility to Public. The server listens on `127.0.0.1` only. The app is built for one user: there is one conversation, and it answers one question at a time.
+
+**For reviewers (for example, an instructor):** open a Codespace on this repository, add your own Anthropic API key as a Codespaces secret named `API_KEY`, install the requirements, and run `web.py` as above. The app runs privately in your own Codespace, and its questions use your key.
+
 ## Run log
 
 Each time the assistant handles a request, it appends one line of JSON to `capstone/runs/log.jsonl`:
@@ -128,6 +157,6 @@ Each time the assistant handles a request, it appends one line of JSON to `capst
 
 ## Data notes
 
-- `forecast.db` and `runs/log.jsonl` are committed to git, so the history carries over to new codespaces. `logs/` (MCP server output) is ignored by git. Commit the reports you want to share.
+- `forecast.db` and `runs/log.jsonl` are committed to git, so the history carries over to new codespaces. `logs/` (MCP server output) is ignored by git. Every report in `reports/` is committed too, whether it came from `assistant.py` or the web app: commit new reports along with the other changes.
 - About half the records have a blank or "TBD" small business program. The assistant treats those as "eligibility not yet known", not as excluded.
 - Changes to "Forecast Published" dates are not reported as changes, because those dates change on every republish.
