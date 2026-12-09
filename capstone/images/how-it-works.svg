@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="540" viewBox="0 0 1000 540" font-family="Helvetica, Arial, sans-serif">
+  <title>How the DHS Forecast Assistant works</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <style>
+      .data { fill: #e8f0fb; stroke: #3b6fb6; stroke-width: 1.5; }
+      .ai   { fill: #fdf0e3; stroke: #c26a1b; stroke-width: 2; }
+      .you  { fill: #eaf6ec; stroke: #3c8a4a; stroke-width: 1.5; }
+      .check{ fill: #fbe9ea; stroke: #b33a44; stroke-width: 1.5; }
+      .t    { font-size: 15px; font-weight: bold; fill: #1d1d1d; text-anchor: middle; }
+      .s    { font-size: 12.5px; fill: #333; text-anchor: middle; }
+      .lbl  { font-size: 12px; fill: #444; font-style: italic; }
+      .row  { font-size: 13px; fill: #666; font-weight: bold; }
+      line  { stroke: #444; stroke-width: 1.6; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1000" height="540" fill="#ffffff"/>
+
+  <text class="row" x="20" y="24">1. Load the forecast (no AI)</text>
+  <rect class="data" x="20"  y="40" width="210" height="80" rx="8"/>
+  <text class="t" x="125" y="72">APFS download</text>
+  <text class="s" x="125" y="92">Excel file you upload to</text>
+  <text class="s" x="125" y="108">dhs-forecast/</text>
+
+  <rect class="data" x="270" y="40" width="210" height="80" rx="8"/>
+  <text class="t" x="375" y="72">forecast_db.py</text>
+  <text class="s" x="375" y="92">cleans the data, finds new,</text>
+  <text class="s" x="375" y="108">removed and changed records</text>
+
+  <rect class="data" x="520" y="40" width="210" height="80" rx="8"/>
+  <text class="t" x="625" y="72">forecast.db</text>
+  <text class="s" x="625" y="92">SQLite: dated snapshots</text>
+  <text class="s" x="625" y="108">and change history</text>
+
+  <rect class="data" x="770" y="40" width="210" height="80" rx="8"/>
+  <text class="t" x="875" y="72">MCP server</text>
+  <text class="s" x="875" y="92">six read-only tools</text>
+  <text class="s" x="875" y="108">(search, shortlist, changes…)</text>
+
+  <line x1="230" y1="80" x2="268" y2="80"/>
+  <line x1="480" y1="80" x2="518" y2="80"/>
+  <line x1="730" y1="80" x2="768" y2="80"/>
+
+  <text class="row" x="20" y="175">2. Ask and answer</text>
+  <rect class="you" x="270" y="195" width="210" height="70" rx="8"/>
+  <text class="t" x="375" y="224">saved_searches.json</text>
+  <text class="s" x="375" y="244">questions saved by name</text>
+
+  <rect class="you" x="520" y="195" width="210" height="70" rx="8"/>
+  <text class="t" x="625" y="224">Your question</text>
+  <text class="s" x="625" y="244">command line or web page</text>
+
+  <rect class="you" x="520" y="285" width="210" height="70" rx="8"/>
+  <text class="t" x="625" y="314">profile.json</text>
+  <text class="s" x="625" y="334">the company's capabilities</text>
+
+  <rect class="ai" x="770" y="195" width="210" height="160" rx="8"/>
+  <text class="t" x="875" y="240">assistant.py / web.py</text>
+  <text class="s" x="875" y="262">Claude (claude-sonnet-5-5)</text>
+  <text class="s" x="875" y="282">calls the tools, rates fit</text>
+  <text class="s" x="875" y="300">Strong / Possible / Weak,</text>
+  <text class="s" x="875" y="318">cites APFS Numbers</text>
+
+  <line x1="480" y1="230" x2="518" y2="230"/>
+  <line x1="730" y1="230" x2="768" y2="230"/>
+  <line x1="730" y1="320" x2="768" y2="320"/>
+  <line x1="875" y1="122" x2="875" y2="193" style="marker-start: url(#arrow)"/>
+  <text class="lbl" x="865" y="162" text-anchor="end">tool calls and results</text>
+
+  <text class="row" x="20" y="400">3. Check, share and record</text>
+  <rect class="check" x="770" y="420" width="210" height="90" rx="8"/>
+  <text class="t" x="875" y="450">Checks in code</text>
+  <text class="s" x="875" y="470">every APFS Number exists;</text>
+  <text class="s" x="875" y="488">at most 15 opportunities</text>
+
+  <rect class="you" x="520" y="420" width="210" height="90" rx="8"/>
+  <text class="t" x="625" y="450">Answer shown</text>
+  <text class="s" x="625" y="470">with the reminder that</text>
+  <text class="s" x="625" y="488">forecasts are not solicitations</text>
+
+  <rect class="data" x="270" y="420" width="210" height="90" rx="8"/>
+  <text class="t" x="375" y="450">Saved for review</text>
+  <text class="s" x="375" y="470">Markdown report in reports/</text>
+  <text class="s" x="375" y="488">and a line in runs/log.jsonl</text>
+
+  <line x1="875" y1="355" x2="875" y2="418"/>
+  <line x1="770" y1="465" x2="732" y2="465"/>
+  <line x1="520" y1="465" x2="482" y2="465"/>
+</svg>

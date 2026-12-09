@@ -1,33 +1,22 @@
 # DHS Forecast Assistant
 
-This tool lets business development staff ask plain-language questions about the Department of Homeland Security's Acquisition Planning Forecast System (APFS) forecast. They can see what's new or changed since the last download, and find opportunities that fit their company's capabilities. They no longer need to filter and sort the spreadsheet by hand.
+## What It Does
 
-One command does the whole job: it loads any new forecast download, answers the question for the company in `profile.json`, prints the answer, saves it as a Markdown report to share, and records the request in a run log.
+Business development staff at small government contractors track the Department of Homeland Security's Acquisition Planning Forecast System (APFS) forecast to find upcoming contracts worth pursuing. The forecast is a large spreadsheet that DHS republishes often, so staff spend hours filtering and sorting it by hand and comparing each new download with the last one to spot what changed.
 
-## What changed in this version (December 2026)
+This tool lets them ask plain-language questions about the forecast instead. They can see what's new or changed since the last download, and find opportunities that fit their company's capabilities. They no longer need to filter and sort the spreadsheet by hand.
 
-- **One command.** `assistant.py` loads new downloads from `dhs-forecast/` each time it starts, so you no longer run `forecast_db.py load` first.
-- **New model.** The assistant now uses `claude-sonnet-5-5` instead of `claude-opus-5-5`. In the week-07 comparison it passed more test cases at lower cost and in less time. The refusal fallback (`fallbacks: "default"`) is unchanged.
-- **Saved searches.** Questions you ask often are saved by name in `saved_searches.json` and run with `--run NAME` (or `run NAME` in chat). Four come with the tool: `whats-new`, `best-fits`, `date-changes`, `set-asides-preferred`.
-- **Shareable reports.** Each answer is saved as a Markdown file in `reports/`, with the company, date, the two downloads compared, the question, and the forecast disclaimer.
-- **Run log.** Every request adds one JSON line to `runs/log.jsonl` (see [Run log](#run-log)).
-- **"What's new" answers fit the company.** A plain question such as "What's new in the forecast?" now always rates the new records against the company profile, explains changed records that matter, and gives counts for the rest.
-- **Errors no longer end the program.** An API error (for example a rejected key or a rate limit) is shown and logged, and chat keeps going. The message includes the status code, such as `(401)`, which `week-07/compare.py` uses to stop a comparison early.
+One command does the whole job: it loads any new forecast download, answers the question for the company in `profile.json`, prints the answer, saves it as a Markdown report to share, and records the request in a run log. Claude rates each opportunity as a Strong, Possible, or Weak fit with a reason, and cites every one by APFS Number so it can be checked. The tool only reads and summarizes; people make every bid/no-bid decision.
 
-## How it works
+## Demo
 
-| Part | File | What it does |
-|---|---|---|
-| Load and compare | `forecast_db.py` | Loads each Excel download into SQLite as a dated snapshot, matching records by APFS Number. It records which opportunities are new, which were removed, and which fields changed. It also cleans the data: splits NAICS code and title, splits agency and office, and turns dollar ranges into numbers. No AI is used here. |
-| Company profile | `profile.json` | The company's NAICS codes, small business certifications, contract vehicles, preferred agencies and states, dollar range, capability keywords, and past performance. The included profile is a **sample** for a fictional IT services firm. |
-| Tools | `forecast_mcp_server.py` | A read-only MCP server with six tools: `get_forecast_overview`, `get_company_profile`, `search_opportunities`, `shortlist_for_profile`, `get_opportunity`, `list_changes`. |
-| Assistant | `assistant.py` | The one command you run, powered by Claude (`claude-sonnet-5-5`). It loads any new download, calls the MCP tools to answer questions, rates each shortlisted opportunity as a strong, possible, or weak fit with a reason, and cites every opportunity by APFS Number. It saves each answer as a Markdown report and logs every request. |
-| Web app | `web.py`, `web.html` | The same assistant as a web page: a saved-search drop-down, a chat box, and save, export and new-conversation buttons. See [Web app](#web-app). |
-| Saved searches | `saved_searches.json` | Questions you ask often, saved by name (for example `whats-new`). Edit the file or use `--save`. |
-| Reports | `reports/` | One Markdown file per answer, to share. Created by the tool. Every report is committed to git. |
-| Run log | `runs/log.jsonl` | One JSON line per request: timestamp, model, input, output, input_tokens, output_tokens, seconds. Written only by the tool; never edit it by hand. |
+**Video:** *link coming soon*
 
-## Setup
+![How the DHS Forecast Assistant works: a download is loaded into forecast.db, Claude answers questions through read-only MCP tools, code checks the answer, and the answer is saved as a report and logged.](images/how-it-works.svg)
+
+## How to Run
+
+### Setup
 
 From the top of the repository:
 
@@ -37,7 +26,7 @@ From the top of the repository:
 
 The assistant reads the Anthropic API key from the `API_KEY` environment variable (a Codespaces secret). The key is never stored in any file.
 
-## Use
+### Command line
 
 **1. Add each new download.**
 
@@ -94,7 +83,7 @@ Example questions:
 - Find cybersecurity work even if it isn't listed under 541512.
 - Show me the details and contacts for F2026075596.
 
-## Web app
+### Web app
 
 `web.py` runs the same assistant as a web page. It uses the same model, MCP tools, APFS Number check, saved searches, reports and run log. `assistant.py` is unchanged, and the command line still works.
 
@@ -122,7 +111,32 @@ Tool calls (`[tool 1] search_opportunities …`) are printed in the terminal, no
 
 **For reviewers (for example, an instructor):** open a Codespace on this repository, add your own Anthropic API key as a Codespaces secret named `API_KEY`, install the requirements, and run `web.py` as above. The app runs privately in your own Codespace, and its questions use your key.
 
-## Run log
+## Additional Information
+
+### How it works
+
+| Part | File | What it does |
+|---|---|---|
+| Load and compare | `forecast_db.py` | Loads each Excel download into SQLite as a dated snapshot, matching records by APFS Number. It records which opportunities are new, which were removed, and which fields changed. It also cleans the data: splits NAICS code and title, splits agency and office, and turns dollar ranges into numbers. No AI is used here. |
+| Company profile | `profile.json` | The company's NAICS codes, small business certifications, contract vehicles, preferred agencies and states, dollar range, capability keywords, and past performance. The included profile is a **sample** for a fictional IT services firm. |
+| Tools | `forecast_mcp_server.py` | A read-only MCP server with six tools: `get_forecast_overview`, `get_company_profile`, `search_opportunities`, `shortlist_for_profile`, `get_opportunity`, `list_changes`. |
+| Assistant | `assistant.py` | The one command you run, powered by Claude (`claude-sonnet-5-5`). It loads any new download, calls the MCP tools to answer questions, rates each shortlisted opportunity as a strong, possible, or weak fit with a reason, and cites every opportunity by APFS Number. It saves each answer as a Markdown report and logs every request. |
+| Web app | `web.py`, `web.html` | The same assistant as a web page: a saved-search drop-down, a chat box, and save, export and new-conversation buttons. See [Web app](#web-app). |
+| Saved searches | `saved_searches.json` | Questions you ask often, saved by name (for example `whats-new`). Edit the file or use `--save`. |
+| Reports | `reports/` | One Markdown file per answer, to share. Created by the tool. Every report is committed to git. |
+| Run log | `runs/log.jsonl` | One JSON line per request: timestamp, model, input, output, input_tokens, output_tokens, seconds. Written only by the tool; never edit it by hand. |
+
+### What changed in this version (December 2026)
+
+- **One command.** `assistant.py` loads new downloads from `dhs-forecast/` each time it starts, so you no longer run `forecast_db.py load` first.
+- **New model.** The assistant now uses `claude-sonnet-5-5` instead of `claude-opus-5-5`. In the week-07 comparison it passed more test cases at lower cost and in less time. The refusal fallback (`fallbacks: "default"`) is unchanged.
+- **Saved searches.** Questions you ask often are saved by name in `saved_searches.json` and run with `--run NAME` (or `run NAME` in chat). Four come with the tool: `whats-new`, `best-fits`, `date-changes`, `set-asides-preferred`.
+- **Shareable reports.** Each answer is saved as a Markdown file in `reports/`, with the company, date, the two downloads compared, the question, and the forecast disclaimer.
+- **Run log.** Every request adds one JSON line to `runs/log.jsonl` (see [Run log](#run-log)).
+- **"What's new" answers fit the company.** A plain question such as "What's new in the forecast?" now always rates the new records against the company profile, explains changed records that matter, and gives counts for the rest.
+- **Errors no longer end the program.** An API error (for example a rejected key or a rate limit) is shown and logged, and chat keeps going. The message includes the status code, such as `(401)`, which `week-07/compare.py` uses to stop a comparison early.
+
+### Run log
 
 Each time the assistant handles a request, it appends one line of JSON to `capstone/runs/log.jsonl`:
 
@@ -141,11 +155,11 @@ Each time the assistant handles a request, it appends one line of JSON to `capst
 - **The log is the record of what the tool really did.** Only the tool writes it; never edit it by hand. It is committed to git. It holds no secrets: the API key is never written to it.
 - The week-06 and week-07 evaluation programs reuse the `Assistant` class but keep their own run files, so their runs are not in this log.
 
-## Using the tools from Claude Desktop or Claude Code
+### Using the tools from Claude Desktop or Claude Code
 
 `forecast_mcp_server.py` is a standard stdio MCP server. Add it with the command `<repo>/.venv/bin/python` and the argument `<repo>/capstone/forecast_mcp_server.py`.
 
-## Human oversight
+### Human oversight
 
 - **Draft-only.** The assistant only reads and summarizes. It never contacts anyone or submits anything.
 - **Answers come from the data.** Every opportunity it mentions comes from a tool result and is cited by APFS Number, so users can check it against the original record.
@@ -158,7 +172,7 @@ Each time the assistant handles a request, it appends one line of JSON to `capst
 - **Reports carry the same caveats.** Every saved report ends with the reminder that forecasts change, are not solicitations, and should be checked in APFS by APFS Number.
 - **Every request is recorded.** The run log shows each question, the answer given, and what it cost, so anyone can review what the tool did.
 
-## Data notes
+### Data notes
 
 - `forecast.db` and `runs/log.jsonl` are committed to git, so the history carries over to new codespaces. `logs/` (MCP server output) is ignored by git. Every report in `reports/` is committed too, whether it came from `assistant.py` or the web app: commit new reports along with the other changes.
 - About half the records have a blank or "TBD" small business program. The assistant treats those as "eligibility not yet known", not as excluded.
