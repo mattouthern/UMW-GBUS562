@@ -45,3 +45,30 @@ What should be changed:
 1. No-match answers (T3). When a search finds nothing, the assistant should say so and stop, not run a broader search and list unrelated records. In each run it found nothing for "basket weaving," then searched "underwater" and listed Coast Guard drydock jobs. The prompt should say this directly, and a code check could flag answers that cite records after saying nothing matched.
 2. The 15-opportunity limit (T1). The assistant goes over 15 because it names the weak fits it says it left out. The prompt should say weak fits are counted, not listed by number. Since the limit is easy to count, it could also become a second code guardrail.
 3. The evaluation itself. The case checks match phrases, so a correct answer worded differently can still fail. I saw this happen with T3 and T4 before widening the phrase lists. T2 can't truly be tested until a second forecast download is loaded, because there are no changes to report yet. The assistant's answers also vary from run to run: T1 passed in one run and failed in two others. The evaluation should be run several times and the results compared, rather than trusting a single run.
+
+## Re-run After the Week-07 Changes (2026-12-09)
+
+Contents of `week-06/runs/dhs-eval-3.txt`, run on the current capstone assistant:
+
+```
+T1: PASS
+T2: PASS
+T3: PASS
+T4: PASS
+T5: PASS
+T6: PASS
+
+6 of 6 passed
+```
+
+All six cases passed, up from 4 of 6 in `dhs-eval-2.txt`. The two earlier failures, T1 and T3, now pass. These changes, all made after `dhs-eval-2.txt`, led to the result:
+
+1. **The empty-search rule in the prompt (T3)** (commit `8e63e31`). The rule used to be "If a search finds nothing, say so and suggest a broader search." It now says to say so plainly and stop, and not to list related or "closest" opportunities, but to offer a broader search the user can ask for. This is change 1 from the Reflection above. In the week-07 comparison it fixed T3 for Opus, which went from 0 of 3 to 2 of 2 runs passing.
+2. **The 15-opportunity cap in the prompt (T1)** (commit `8e63e31`). "What fits us" answers now list at most 15 opportunities, Strong fits first, then Possible fits. If more qualify, the answer gives a count and offers to show them. Weak fits are counted, not listed.
+3. **Switching the model from claude-opus-5-5 to claude-sonnet-5-5** (commit `3c600d2`), based on the week-07 comparison. Sonnet passed more cases than Opus in most runs, followed the T3 and T4 rules more consistently, and was faster and cheaper.
+4. **Labeling "eligibility not yet known" in the list itself (T4)** (commit `8e63e31`). Blank or TBD set-asides are now labeled on each record. T4 already passed in `dhs-eval-2.txt`; this rule made it more consistent in week 07.
+5. **Wider phrase lists in this evaluation (T4, T5)** (commit `8e63e31`). The T4 and T5 checks now accept wording the assistant was already using correctly, such as "not confirmed" and "call for you". This changed what the checks accept, not how the assistant behaves.
+
+The guardrail (the APFS Number check) and the web app added on 2026-12-09 did not affect this result. The guardrail didn't trip in this run. The web app is a new front end that leaves `assistant.py` unchanged.
+
+**Caution about T1.** This is a single run. In the week-07 comparison, after the prompt changes, Sonnet passed T1 in only 1 of 2 runs. The 15-opportunity cap is still enforced only by the prompt. Until it is checked in code, the way the APFS Number guardrail checks every reply, a T1 pass in one run doesn't show the problem is fixed. The evaluation should be run several more times to confirm the result holds.
