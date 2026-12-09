@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DHS Forecast Assistant</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --text: #1d2330;
+    --muted: #5f6b7a;
+    --border: #d8dde4;
+    --accent: #3b5bdb;
+    --accent-text: #ffffff;
+    --info-bg: #fff6e0;
+    --info-edge: #d9a400;
+    --you-bg: #e8eeff;
+    --you-edge: #3b5bdb;
+    --claude-bg: #eef7f0;
+    --claude-edge: #2f9e44;
+    --error-bg: #ffecec;
+    --error-edge: #e03131;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c;
+      --panel: #1d2128;
+      --text: #e6e9ee;
+      --muted: #98a2b0;
+      --border: #343a44;
+      --accent: #6c8cff;
+      --accent-text: #0e1116;
+      --info-bg: #2e2816;
+      --info-edge: #e0b030;
+      --you-bg: #1f2945;
+      --you-edge: #6c8cff;
+      --claude-bg: #1a2b20;
+      --claude-edge: #51cf66;
+      --error-bg: #3a1d1d;
+      --error-edge: #ff6b6b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .app {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 100vh;
+  }
+  header h1 { font-size: 22px; margin: 0; }
+  header .meta { color: var(--muted); font-size: 13px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  details.help summary { cursor: pointer; font-weight: 700; }
+  details.help h3 { font-size: 14px; margin: 14px 0 4px; }
+  details.help p, details.help ul, details.help ol { margin: 4px 0; }
+  details.help li { margin: 2px 0; }
+  label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+  .hint { font-weight: 400; color: var(--muted); }
+  select, textarea, input[type=text] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+  }
+  textarea { resize: vertical; }
+  select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .ask-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .or { text-align: center; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  .log {
+    flex: 1;
+    min-height: 260px;
+    max-height: 60vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .empty { color: var(--muted); text-align: center; margin: auto; }
+  .msg { border-left: 4px solid; border-radius: 6px; padding: 8px 12px; }
+  .msg .who { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .msg .note { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); }
+  .msg .body { overflow-wrap: anywhere; }
+  .msg.plain .body { white-space: pre-wrap; }
+  .msg.info { background: var(--info-bg); border-color: var(--info-edge); }
+  .msg.you { background: var(--you-bg); border-color: var(--you-edge); }
+  .msg.claude { background: var(--claude-bg); border-color: var(--claude-edge); }
+  .msg.error { background: var(--error-bg); border-color: var(--error-edge); }
+  .body h1, .body h2, .body h3, .body h4 { font-size: 15px; margin: 10px 0 4px; }
+  .body p { margin: 6px 0; }
+  .body ul, .body ol { margin: 6px 0; padding-left: 22px; }
+  .body hr { border: 0; border-top: 1px solid var(--border); margin: 10px 0; }
+  .body code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+  .body .table-wrap { overflow-x: auto; margin: 6px 0; }
+  .body table { border-collapse: collapse; font-size: 13px; }
+  .body th, .body td { border: 1px solid var(--border); padding: 4px 8px; text-align: left; vertical-align: top; }
+  .body th { background: var(--bg); }
+  .waiting .body::after { content: ""; animation: dots 1.2s steps(4, end) infinite; }
+  @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row .spacer { flex: 1; }
+  .row select { flex: 1; min-width: 200px; width: auto; }
+  button {
+    font: inherit;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .shortcut { color: var(--muted); font-size: 12px; }
+  .footer-note { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>DHS Forecast Assistant</h1>
+    <div class="meta" id="meta">Loading forecast details&hellip;</div>
+  </header>
+
+  <details class="panel help" id="help">
+    <summary>How to use this tool</summary>
+
+    <h3>What it does</h3>
+    <p>Ask plain-language questions about the Department of Homeland Security's Acquisition
+    Planning Forecast System (APFS) forecast. The assistant searches the loaded forecast,
+    rates opportunities against your company profile as a Strong, Possible or Weak fit, and
+    explains what changed since the last download. It cites every opportunity by its APFS
+    Number so you can look it up in APFS.</p>
+
+    <h3>Two ways to ask</h3>
+    <ol>
+      <li><strong>Saved search:</strong> pick a question you ask often from the drop-down and
+      click <em>Run</em>.</li>
+      <li><strong>Your own question:</strong> type it in the chat box and click <em>Send</em>
+      (or press Ctrl+Enter). Follow-up questions remember the conversation so far, for example
+      "Show me the details for the second one."</li>
+    </ol>
+
+    <h3>Example questions</h3>
+    <ul>
+      <li>Which opportunities are the best fit for our company?</li>
+      <li>What SDVOSB set-asides at CBP or TSA over $5M are expected in the next 6 months?</li>
+      <li>Did any award dates slip in the latest update?</li>
+      <li>Find cybersecurity work even if it isn't listed under 541512.</li>
+      <li>Show me the details and contacts for F2026075596.</li>
+    </ul>
+
+    <h3>Buttons</h3>
+    <ul>
+      <li><strong>Save last question as search:</strong> gives your last question a short
+      name (lowercase letters, numbers and dashes, like <code>tsa-cyber</code>) so it appears in
+      the drop-down. Using an existing name replaces that search.</li>
+      <li><strong>Export report:</strong> saves the last answer as a Markdown report in
+      <code>capstone/reports/</code> and downloads a copy to your computer.</li>
+      <li><strong>New conversation:</strong> clears the conversation so the next question
+      starts fresh.</li>
+    </ul>
+
+    <h3>Good to know</h3>
+    <ul>
+      <li>An answer can take up to a minute while the assistant searches the forecast. Ask
+      one question at a time.</li>
+      <li>Every APFS Number in an answer is checked against the forecast database. If an
+      answer can't be verified, it is withheld and you'll be asked to try again.</li>
+      <li>A blank or "TBD" set-aside means eligibility is <em>not yet known</em>, not that your
+      company is excluded. Dollar values are ranges.</li>
+      <li>Government contact details are shown only when you ask for them.</li>
+      <li>Every question is recorded in the run log, and each one uses API credit.</li>
+      <li><strong>Forecasts are planning information that changes often; they are not
+      solicitations.</strong> The assistant recommends and explains. You make all bid/no-bid
+      decisions and contact the government yourself.</li>
+    </ul>
+  </details>
+
+  <div class="panel ask-grid">
+    <div>
+      <label for="searchSelect">Saved searches</label>
+      <div class="row">
+        <select id="searchSelect"><option value="">Loading&hellip;</option></select>
+        <button class="primary" id="runBtn">Run</button>
+      </div>
+    </div>
+    <div class="or">or</div>
+    <div>
+      <label for="question">Ask a question</label>
+      <textarea id="question" rows="3" placeholder="e.g. Any new TSA cyber work that fits us?"></textarea>
+      <div class="row" style="margin-top: 8px;">
+        <button class="primary" id="sendBtn">Send</button>
+        <span class="shortcut">Ctrl+Enter to send</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel log" id="log" aria-live="polite">
+    <p class="empty" id="emptyNote">No questions yet. Run a saved search or ask a question above.</p>
+  </div>
+
+  <div class="row">
+    <button id="saveBtn">Save last question as search</button>
+    <button id="exportBtn">Export report</button>
+    <span class="spacer"></span>
+    <button id="newBtn">New conversation</button>
+  </div>
+
+  <p class="footer-note">Forecasts change often and are not solicitations. Check each record in
+  APFS by its APFS Number. Bid/no-bid decisions and contact with the government are up to you.</p>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const els = {
+    meta: $("meta"), help: $("help"), select: $("searchSelect"), run: $("runBtn"),
+    question: $("question"), send: $("sendBtn"), log: $("log"), empty: $("emptyNote"),
+    save: $("saveBtn"), exp: $("exportBtn"), newBtn: $("newBtn"),
+  };
+  let busy = false;
+  let hasQuestion = false;
+  let hasAnswer = false;
+
+  // Show the instructions the first time; after that, remember whether they were open.
+  const HELP_KEY = "dhs-forecast-help-open";
+  els.help.open = localStorage.getItem(HELP_KEY) !== "false";
+  els.help.addEventListener("toggle", () => localStorage.setItem(HELP_KEY, els.help.open));
+
+  // ---- Markdown -> HTML. Text is escaped first, so answers can never inject HTML. ----
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  function inline(s) {
+    s = esc(s);
+    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+                  '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    return s;
+  }
+  const cells = line => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+  function markdown(text) {
+    const lines = text.replace(/\r/g, "").split("\n");
+    const out = [];
+    let para = [];
+    const flush = () => { if (para.length) { out.push("<p>" + para.map(inline).join("<br>") + "</p>"); para = []; } };
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const t = line.trim();
+      let m;
+      if (!t) { flush(); continue; }
+      if (/^(-{3,}|\*{3,}|_{3,})$/.test(t)) { flush(); out.push("<hr>"); continue; }
+      if ((m = t.match(/^(#{1,6})\s+(.*)$/))) {
+        flush(); const n = Math.min(m[1].length + 1, 4);
+        out.push(`<h${n}>${inline(m[2])}</h${n}>`); continue;
+      }
+      if (t.startsWith("|") && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+        flush();
+        const head = cells(t);
+        let html = '<div class="table-wrap"><table><thead><tr>' +
+                   head.map(c => `<th>${inline(c)}</th>`).join("") + "</tr></thead><tbody>";
+        i += 2;
+        while (i < lines.length && lines[i].trim().startsWith("|")) {
+          html += "<tr>" + cells(lines[i]).map(c => `<td>${inline(c)}</td>`).join("") + "</tr>";
+          i++;
+        }
+        i--;
+        out.push(html + "</tbody></table></div>"); continue;
+      }
+      if (/^([-*+]|\d+[.)])\s+/.test(t)) {
+        flush();
+        const ordered = /^\d/.test(t);
+        const items = [];
+        while (i < lines.length) {
+          const l = lines[i].trim();
+          if ((m = l.match(/^([-*+]|\d+[.)])\s+(.*)$/))) {
+            const nested = /^\s{2,}/.test(lines[i]) && items.length;
+            if (nested) items[items.length - 1] += "<br>&bull; " + inline(m[2]);
+            else items.push(inline(m[2]));
+          } else if (l && /^\s+/.test(lines[i]) && items.length) {
+            items[items.length - 1] += "<br>" + inline(l);
+          } else break;
+          i++;
+        }
+        i--;
+        const tag = ordered ? "ol" : "ul";
+        out.push(`<${tag}>` + items.map(x => `<li>${x}</li>`).join("") + `</${tag}>`); continue;
+      }
+      para.push(t);
+    }
+    flush();
+    return out.join("\n");
+  }
+
+  // ---- Conversation log ----
+  function addEntry(kind, label, text, { note = "", md = false } = {}) {
+    if (els.empty) { els.empty.remove(); els.empty = null; }
+    const div = document.createElement("div");
+    div.className = `msg ${kind}` + (md ? "" : " plain");
+    const who = document.createElement("div");
+    who.className = "who";
+    who.textContent = label;
+    if (note) {
+      const n = document.createElement("span");
+      n.className = "note";
+      n.textContent = " " + note;
+      who.appendChild(n);
+    }
+    const body = document.createElement("div");
+    body.className = "body";
+    if (md) body.innerHTML = markdown(text); else body.textContent = text;
+    div.append(who, body);
+    els.log.appendChild(div);
+    els.log.scrollTop = els.log.scrollHeight;
+    return div;
+  }
+
+  function refreshButtons() {
+    els.run.disabled = busy || !els.select.value;
+    els.send.disabled = busy;
+    els.save.disabled = busy || !hasQuestion;
+    els.exp.disabled = busy || !hasAnswer;
+    els.newBtn.disabled = busy;
+    els.select.disabled = busy;
+  }
+  function setBusy(on) { busy = on; refreshButtons(); }
+
+  async function api(path, body) {
+    const opts = body === undefined ? {} : {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    };
+    const res = await fetch(path, opts);
+    let data = null;
+    try { data = await res.json(); } catch { /* not JSON */ }
+    if (!res.ok) throw new Error((data && data.detail) || `Server error (${res.status}).`);
+    return data;
+  }
+
+  // ---- Header and saved searches ----
+  async function loadStatus() {
+    try {
+      const s = await api("/api/status");
+      const forecast = s.forecast_file
+        ? `Forecast: ${s.forecast_file} (published ${s.forecast_published}); ${s.downloads_loaded} download(s) loaded`
+        : "No forecast loaded yet";
+      els.meta.textContent = `${s.company} · ${forecast} · Model: ${s.model}`;
+    } catch (e) {
+      els.meta.textContent = "Couldn't reach the server. Is web.py running?";
+    }
+  }
+
+  async function loadSearches(selectName) {
+    try {
+      const list = await api("/api/searches");
+      els.select.innerHTML = "";
+      const first = new Option(list.length ? "Choose a saved search…" : "No saved searches yet", "");
+      els.select.add(first);
+      for (const s of list) {
+        const opt = new Option(`${s.name} — ${s.question}`, s.name);
+        opt.title = s.question;
+        els.select.add(opt);
+      }
+      if (selectName) els.select.value = selectName;
+    } catch (e) {
+      els.select.innerHTML = '<option value="">Couldn\'t load saved searches</option>';
+    }
+    refreshButtons();
+  }
+
+  // ---- Asking ----
+  async function ask(body, shownQuestion, note) {
+    if (busy) return;
+    setBusy(true);
+    addEntry("you", "You", shownQuestion, { note });
+    const wait = addEntry("claude waiting", "Assistant", "Searching the forecast");
+    try {
+      const r = await api("/api/ask", body);
+      wait.remove();
+      hasQuestion = true;
+      if (r.ok) {
+        hasAnswer = true;
+        addEntry("claude", "Assistant", r.answer, { md: true });
+      } else {
+        addEntry("error", "Not answered", r.answer);
+      }
+    } catch (e) {
+      wait.remove();
+      addEntry("error", "Error", e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function runSearch() {
+    const name = els.select.value;
+    if (!name) return;
+    const question = els.select.selectedOptions[0].title;
+    ask({ search: name }, question, `(saved search: ${name})`);
+  }
+
+  function sendQuestion() {
+    const q = els.question.value.trim();
+    if (!q) { els.question.focus(); return; }
+    els.question.value = "";
+    ask({ question: q }, q);
+  }
+
+  async function saveSearch() {
+    const name = prompt("Name for this saved search (lowercase letters, numbers and dashes, e.g. tsa-cyber):");
+    if (name === null || !name.trim()) return;
+    setBusy(true);
+    try {
+      const r = await api("/api/searches", { name: name.trim() });
+      addEntry("info", "Saved", `${r.replaced ? "Replaced" : "Saved"} search "${r.name}": ${r.question}`);
+      await loadSearches(r.name);
+    } catch (e) {
+      addEntry("error", "Not saved", e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function exportReport() {
+    setBusy(true);
+    try {
+      const r = await api("/api/export", {});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([r.markdown], { type: "text/markdown" }));
+      a.download = r.name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      addEntry("info", "Report saved", `Saved to ${r.file} and downloaded a copy.`);
+    } catch (e) {
+      addEntry("error", "Not exported", e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function newConversation() {
+    setBusy(true);
+    try {
+      await api("/api/new", {});
+      els.log.innerHTML = "";
+      hasQuestion = hasAnswer = false;
+      addEntry("info", "New conversation", "Started a new conversation. Earlier questions are forgotten.");
+    } catch (e) {
+      addEntry("error", "Error", e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  els.select.addEventListener("change", refreshButtons);
+  els.run.addEventListener("click", runSearch);
+  els.send.addEventListener("click", sendQuestion);
+  els.question.addEventListener("keydown", e => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendQuestion(); }
+  });
+  els.save.addEventListener("click", saveSearch);
+  els.exp.addEventListener("click", exportReport);
+  els.newBtn.addEventListener("click", newConversation);
+
+  refreshButtons();
+  loadStatus();
+  loadSearches();
+})();
+</script>
+</body>
+</html>
