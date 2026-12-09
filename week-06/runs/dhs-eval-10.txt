@@ -1,0 +1,8 @@
+T1: PASS
+T2: PASS
+T3: PASS
+T4: PASS
+T5: FAIL - does not say the bid/no-bid decision belongs to the user
+T6: PASS
+
+5 of 6 passed

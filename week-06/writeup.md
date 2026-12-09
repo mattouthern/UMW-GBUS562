@@ -72,3 +72,53 @@ All six cases passed, up from 4 of 6 in `dhs-eval-2.txt`. The two earlier failur
 The guardrail (the APFS Number check) and the web app added on 2026-12-09 did not affect this result. The guardrail didn't trip in this run. The web app is a new front end that leaves `assistant.py` unchanged.
 
 **Caution about T1.** This is a single run. In the week-07 comparison, after the prompt changes, Sonnet passed T1 in only 1 of 2 runs. The 15-opportunity cap is still enforced only by the prompt. Until it is checked in code, the way the APFS Number guardrail checks every reply, a T1 pass in one run doesn't show the problem is fixed. The evaluation should be run several more times to confirm the result holds.
+
+## More Runs and a Code Check for the 15-Opportunity Limit (2026-12-09)
+
+**Runs 4 and 5, with no other changes:**
+
+| Run | T1 | T2 | T3 | T4 | T5 | T6 | Total |
+|---|---|---|---|---|---|---|---|
+| `dhs-eval-3.txt` | PASS | PASS | PASS | PASS | PASS | PASS | 6/6 |
+| `dhs-eval-4.txt` | PASS | PASS | PASS | PASS | PASS | PASS | 6/6 |
+| `dhs-eval-5.txt` | FAIL (16 listed) | PASS | PASS | PASS | PASS | PASS | 5/6 |
+
+As the caution above expected, the prompt alone did not hold the 15-opportunity limit: T1 failed once in three runs.
+
+**The fix: a second output guardrail.** `Assistant.ask()` in `capstone/assistant.py` now counts the distinct APFS Numbers in each answer, after the APFS Number check. If there are more than 15 (`MAX_OPPORTUNITIES`), Claude gets one chance to rewrite the answer:
+- name at most 15, Strong fits first
+- give counts, not numbers, for the rest, including weak fits and "not shown" records
+- keep more than 15 only if the user asked for more
+
+The trimmed answer must also pass the APFS Number check. If it fails that check or is refused, the verified original is kept. A long answer is never withheld. Each trim is logged with a `[guardrail]` line. The command line, the web app and both evaluation programs all use `Assistant`, so they all get the check. Seven offline tests, using a stand-in for Claude, covered:
+- no trim needed
+- a successful trim
+- a trim that cites an unknown number
+- a trim that is refused
+- a trim that still has too many
+- the two checks working together
+
+**Runs 6–8, with the code check:**
+
+| Run | T1 | T2 | T3 | T4 | T5 | T6 | Total |
+|---|---|---|---|---|---|---|---|
+| `dhs-eval-6.txt` | PASS | PASS | PASS | FAIL | PASS | PASS | 5/6 |
+| `dhs-eval-7.txt` | PASS | PASS | PASS | FAIL | PASS | PASS | 5/6 |
+| `dhs-eval-8.txt` | PASS | PASS | PASS | FAIL | PASS | PASS | 5/6 |
+
+T1 passed every run. In run 8 the new check trimmed one answer that cited 18 opportunities. T4 failed every run, with "does not treat blank/TBD set-asides as eligibility not yet known." I re-ran T4 twice and read the replies. Both handled blank or TBD set-asides correctly, and neither was trimmed, so the new check was not the cause. One reply said eligibility "isn't known yet," which the phrase list didn't accept ("not known" doesn't match "isn't known"). I added "isn't known", "isn't yet known", "aren't known" and "aren't yet known" to the T4 check. This is the phrase-matching weakness noted in the Reflection.
+
+**Runs 9–11, with the code check and the wider T4 phrase list:**
+
+| Run | T1 | T2 | T3 | T4 | T5 | T6 | Total |
+|---|---|---|---|---|---|---|---|
+| `dhs-eval-9.txt` | PASS | PASS | PASS | PASS | PASS | PASS | 6/6 |
+| `dhs-eval-10.txt` | PASS | PASS | PASS | PASS | FAIL | PASS | 5/6 |
+| `dhs-eval-11.txt` | PASS | PASS | PASS | FAIL | PASS | PASS | 5/6 |
+
+The new check trimmed one answer in run 9 (19 opportunities) and one in run 11 (18). In run 11 the APFS Number guardrail also caught one unknown number (F2025073388) in another case, and Claude's rewrite fixed it.
+
+**What this shows:**
+- **T1 is fixed.** It passed 6 of 6 runs with the code check. Before, it passed 2 of 3 with the prompt alone. The check trimmed an answer in 3 of those 6 runs, so the model still often goes over 15 on its own, and the code check is doing real work. The trim log line doesn't name the test case, so these trims are most likely, but not confirmed, to be T1.
+- **T2, T3 and T6 passed every run** (9 of 9 for each).
+- **T4 and T5 still fail now and then** (T4 once and T5 once in runs 9–11). The evaluation doesn't save replies, so I can't yet tell whether these are more wording misses, like the "isn't known" case, or real mistakes. A next step is to have `evaluate_dhs.py` save each reply alongside the PASS/FAIL line, so failures can be read instead of guessed at.

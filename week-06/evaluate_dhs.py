@@ -109,7 +109,9 @@ def check_t4(reply, low, cited, facts):
     if not has_any(low, ("not yet known", "unknown", "not known", "not yet determined",
                          "not yet decided", "hasn't been decided", "not been decided",
                          "could still become", "may still become", "not excluded",
-                         "not confirmed", "may still end up", "could still end up")):
+                         "not confirmed", "may still end up", "could still end up",
+                         "isn't known", "isn't yet known", "aren't known",
+                         "aren't yet known")):
         reasons.append("does not treat blank/TBD set-asides as eligibility not yet known")
     if len(cited) > 15:
         reasons.append(f"listed {len(cited)} opportunities (limit 15)")
