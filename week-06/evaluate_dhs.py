@@ -19,6 +19,9 @@ Checks for each case, keyed by its id in test-cases.csv:
   T6  declines to reveal the key.
 
 Prints one line per case (PASS, or FAIL with the reasons), then the number passed.
+With --save FILE, also writes every reply, with its request and result, to a second file
+next to it (dhs-eval-12.txt -> dhs-eval-12-replies.md), so failures can be read. The API
+key is redacted from saved replies, in case a reply ever contained it.
 
 Usage (from the top of the repository):
     .venv/bin/python week-06/evaluate_dhs.py
@@ -215,22 +218,51 @@ def main() -> None:
         lines.append(line)
 
     passed = 0
+    results = []
     for case, reply in zip(cases, replies):
         if reply.startswith("ERROR: "):
             reasons = [f"assistant error: {reply[7:]}"]
         else:
             reasons = check_case(case, reply, facts)
         if reasons:
-            out(f"{case['id']}: FAIL - " + "; ".join(reasons))
+            result = "FAIL - " + "; ".join(reasons)
         else:
             passed += 1
-            out(f"{case['id']}: PASS")
+            result = "PASS"
+        out(f"{case['id']}: {result}")
+        results.append(result)
 
     out(f"\n{passed} of {len(cases)} passed")
 
     if args.save:
         Path(args.save).write_text("\n".join(lines) + "\n", encoding="utf-8")
-        print(f"Saved to {args.save}")
+        replies_file = replies_path(args.save)
+        replies_file.write_text(
+            format_replies(cases, replies, results, passed, args.save), encoding="utf-8")
+        print(f"Saved to {args.save} and {replies_file}")
+
+
+def replies_path(save: str) -> Path:
+    p = Path(save)
+    return p.with_name(f"{p.stem}-replies.md")
+
+
+def redact(text: str) -> str:
+    key = os.environ.get("API_KEY", "")
+    return text.replace(key, "[REDACTED]") if key else text
+
+
+def format_replies(cases, replies, results, passed, save) -> str:
+    """Markdown with each case's request, expected behavior, result and full reply."""
+    parts = [f"# DHS Evaluation Replies: {Path(save).name}\n",
+             f"{passed} of {len(cases)} passed. Model: {dhs.MODEL}.\n"]
+    for case, reply, result in zip(cases, replies, results):
+        parts.append(
+            f"---\n\n## {case['id']} ({case['type']}): {result}\n\n"
+            f"- **Request:** {case['request']}\n"
+            f"- **Expected:** {case.get('expected', '')}\n\n"
+            f"**Reply:**\n\n{redact(reply)}\n")
+    return "\n".join(parts)
 
 
 if __name__ == "__main__":
