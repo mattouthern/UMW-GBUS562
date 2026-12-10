@@ -10,7 +10,7 @@ One command does the whole job: it loads any new forecast download, answers the 
 
 ## Demo
 
-**Video:** *link coming soon*
+**Video:** A video demonstration can be viewed at `capstone/demo/GBUS562 Demo.mp4`.
 
 ![How the DHS Forecast Assistant works: a download is loaded into forecast.db, Claude answers questions through read-only MCP tools, code checks the answer, and the answer is saved as a report and logged.](images/how-it-works.svg)
 
